@@ -1,0 +1,17 @@
+{
+  "name": "Powder RV Roadtrip 2027",
+  "short_name": "Powder RV",
+  "description": "Roadbook hiver camping-car Calgary → US Rockies (Mountain Collective 2027)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F8FB",
+  "theme_color": "#0F233A",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

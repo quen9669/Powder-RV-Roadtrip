@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
   Compass,
+  Download,
+  ExternalLink,
+  FileText,
   Gauge,
   LayoutDashboard,
   Map as MapIcon,
@@ -10,6 +13,7 @@ import {
   Snowflake,
   Truck,
   Utensils,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { BudgetView } from './components/BudgetView';
@@ -25,6 +29,12 @@ import { RESORTS } from './data/resorts';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { fetchAllResortsWeather } from './services/weather';
 import type { TabId, WeatherForecast } from './types';
+import { exportScenarioToGpx, exportScenarioToKml, getGoogleMapsRouteParts } from './utils/mapExport';
+import {
+  OFFLINE_CACHED_AT_KEY,
+  cacheOfflinePack,
+  downloadStandaloneOfflineRoadbook,
+} from './utils/offlineExport';
 
 const DEFAULT_PASS_USAGE: Record<string, [boolean, boolean]> = {
   'big-sky': [true, true],
@@ -67,6 +77,30 @@ export function App() {
   const [showOdoModal, setShowOdoModal] = useState(false);
   const [odoStart, setOdoStart] = useLocalStorage<number>('powder_rv_odo_start', 48500);
   const [odoCurrent, setOdoCurrent] = useLocalStorage<number>('powder_rv_odo_current', 48500);
+  const [showOfflineModal, setShowOfflineModal] = useState(false);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [offlineCachedAt, setOfflineCachedAt] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(OFFLINE_CACHED_AT_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [offlineProgress, setOfflineProgress] = useState<{ done: number; total: number } | null>(null);
+  const [offlineStatusMsg, setOfflineStatusMsg] = useState<string>('');
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const [favoritePlaces, setFavoritePlaces] = useLocalStorage<Record<string, boolean>>(
     'powder_rv_fav_places',
@@ -185,6 +219,23 @@ export function App() {
   const odoRemainingKm = RENTAL_INFO.includedKm.totalKm - odoDrivenKm;
   const odoLowMargin = odoRemainingKm < 300;
 
+  const handleDownloadOfflinePack = async () => {
+    setOfflineStatusMsg('');
+    setOfflineProgress({ done: 0, total: 1 });
+    const res = await cacheOfflinePack((done, total) => setOfflineProgress({ done, total }));
+    setOfflineProgress(null);
+    if (res.cached > 0) {
+      setOfflineCachedAt(new Date().toISOString());
+      setOfflineStatusMsg(
+        `✅ ${res.cached}/${res.total} fichiers enregistrés dans l’appareil (8 plans HD, fiches stations, spots RV & images).`
+      );
+    } else {
+      setOfflineStatusMsg('⚠️ Cache navigateur indisponible — utilisez le Roadbook HTML ci-dessous.');
+    }
+  };
+
+  const gMapsParts = useMemo(() => getGoogleMapsRouteParts(activeScenario), [activeScenario]);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F7F9] text-[#0F233A] overflow-x-hidden pb-24 lg:pb-8">
       {/* DESKTOP & MOBILE TOP HEADER */}
@@ -204,14 +255,14 @@ export function App() {
                 <span className="hidden sm:inline">Powder RV Roadtrip</span>
               </div>
               <div className="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">
-                <span className="sm:hidden">Calgary · Fév. 2027</span>
-                <span className="hidden sm:inline">Calgary → US Rockies · Fév. 2027</span>
+                <span className="2xl:hidden">Calgary · Fév. 2027</span>
+                <span className="hidden 2xl:inline">Calgary → US Rockies · Fév. 2027</span>
               </div>
             </div>
           </button>
 
           {/* DESKTOP TABS (Single line at lg+) */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Navigation principale">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1" aria-label="Navigation principale">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -219,7 +270,7 @@ export function App() {
                 <button
                   key={item.id}
                   onClick={() => handleNavigateTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl text-xs xl:text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl text-xs xl:text-[13px] font-bold whitespace-nowrap transition cursor-pointer ${
                     active
                       ? 'bg-[#0F233A] text-white shadow-xs'
                       : 'text-slate-600 hover:text-[#0F233A] hover:bg-slate-100'
@@ -232,11 +283,30 @@ export function App() {
             })}
           </nav>
 
-          {/* RIGHT HEADER ACTIONS: MOBILE BUDGET PILL + KM PILL */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* RIGHT HEADER ACTIONS: OFFLINE PILL + MOBILE BUDGET PILL + KM PILL */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              onClick={() => setShowOfflineModal(true)}
+              className={`inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap ${
+                !isOnline
+                  ? 'bg-amber-100 text-amber-950 border-amber-300'
+                  : offlineCachedAt
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+              }`}
+              title="Télécharger Hors-Ligne & Export Google Maps / Maps.me"
+            >
+              {!isOnline ? (
+                <WifiOff className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Download className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="hidden xl:inline">{!isOnline ? 'Hors-Ligne' : offlineCachedAt ? 'Hors-ligne ✓' : 'Hors-Ligne'}</span>
+            </button>
+
             <button
               onClick={() => handleNavigateTab('budget')}
-              className={`lg:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap ${
+              className={`lg:hidden inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap ${
                 activeTab === 'budget'
                   ? 'bg-[#0F233A] text-white border-[#0F233A]'
                   : 'bg-sky-50 text-sky-900 border-sky-200'
@@ -346,6 +416,142 @@ export function App() {
           />
         )}
       </main>
+
+      {/* OFFLINE PACK & GPS EXPORT MODAL */}
+      {showOfflineModal && (
+        <div
+          className="fixed inset-0 z-[1200] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowOfflineModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#0F233A] flex items-center gap-2">
+                  <Download className="w-5 h-5 text-sky-600" />
+                  📥 Hors-Ligne &amp; Export GPS ({activeScenario.name})
+                </h3>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Indispensable en canyon (Gallatin, Yellowstone, Little Cottonwood) où le réseau 4G coupe.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowOfflineModal(false)}
+                className="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* 1. PACK PWA HORS-LIGNE */}
+            <div className="rounded-2xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-sm font-extrabold text-[#0F233A]">
+                  1. Mettre l’App complète en cache Hors-Ligne (PWA)
+                </div>
+                {offlineCachedAt && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
+                    ✅ En cache
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-700 leading-relaxed">
+                Télécharge dans ce téléphone les 8 plans de pistes HD, les photos des 30 spots RV/vidanges et tout le roadbook pour ouvrir ce site même en mode Avion.
+              </p>
+              {offlineProgress && (
+                <div className="space-y-1">
+                  <div className="h-2 rounded-full bg-white overflow-hidden border border-sky-200">
+                    <div
+                      className="h-full bg-sky-600 transition-all"
+                      style={{
+                        width: `${Math.round((offlineProgress.done / Math.max(1, offlineProgress.total)) * 100)}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="text-[11px] font-mono-tech text-sky-900 font-bold">
+                    Mise en cache : {offlineProgress.done} / {offlineProgress.total} fichiers…
+                  </div>
+                </div>
+              )}
+              {offlineStatusMsg && (
+                <div className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                  {offlineStatusMsg}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={handleDownloadOfflinePack}
+                  disabled={Boolean(offlineProgress)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#0F233A] hover:bg-[#19385b] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                >
+                  <Download className="w-4 h-4" />
+                  {offlineProgress ? 'Téléchargement...' : 'Télécharger le Pack Hors-Ligne'}
+                </button>
+                <button
+                  onClick={() => downloadStandaloneOfflineRoadbook(activeScenario, useAlpineSafeDetour)}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-[#0F233A] border border-slate-300 text-xs font-bold cursor-pointer"
+                >
+                  <FileText className="w-4 h-4 text-sky-600" />
+                  Roadbook .HTML
+                </button>
+              </div>
+            </div>
+
+            {/* 2. EXPORT MAPS.ME & GOOGLE MAPS */}
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+              <div className="text-sm font-extrabold text-[#0F233A]">
+                2. Exporter tous les points sur Google Maps &amp; Maps.me
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Exporte les 8 stations, 30 spots RV (gratuit/payant + tél +1), 73 adresses et le tracé « {activeScenario.name} » :
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  onClick={() => exportScenarioToKml(activeScenario, useAlpineSafeDetour)}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer"
+                >
+                  <MapIcon className="w-4 h-4" />
+                  Télécharger .KML (Google My Maps &amp; Maps.me)
+                </button>
+                <button
+                  onClick={() => exportScenarioToGpx(activeScenario, useAlpineSafeDetour)}
+                  className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer"
+                >
+                  <Compass className="w-4 h-4" />
+                  Télécharger .GPX (Maps.me / Organic Maps)
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <a
+                  href={gMapsParts.outboundUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-white border border-slate-300 text-[#0F233A] hover:bg-slate-100 text-xs font-bold"
+                >
+                  📍 Google Maps Aller
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href={gMapsParts.returnUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-white border border-slate-300 text-[#0F233A] hover:bg-slate-100 text-xs font-bold"
+                >
+                  📍 Google Maps Retour
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+              <div className="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-xl p-2.5 space-y-1">
+                <div><strong>Google Maps :</strong> ouvrez <em>mymaps.google.com → Créer une carte → Importer le .KML</em> (accessible ensuite dans l’appli mobile Google Maps → Enregistré → Cartes).</div>
+                <div><strong>Maps.me / Organic Maps :</strong> ouvrez simplement le fichier <strong>.KML</strong> ou <strong>.GPX</strong> téléchargé avec l’appli (après avoir téléchargé les régions Alberta, Montana, Wyoming, Idaho &amp; Utah en Wi-Fi).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ODOMETER & KM MARGIN MODAL */}
       {showOdoModal && (

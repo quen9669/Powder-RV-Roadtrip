@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
   Download,
   ExternalLink,
+  FileText,
   Fuel,
   Gauge,
   Map as MapIcon,
@@ -19,11 +21,14 @@ import {
   Upload,
   Utensils,
 } from 'lucide-react';
+import { getDayLogistics } from '../data/dayLogistics';
 import { ITINERARY_SCENARIOS } from '../data/itineraries';
 import { RENTAL_INFO } from '../data/rentalInfo';
 import { RESORTS } from '../data/resorts';
 import { RV_SPOTS } from '../data/rvSpots';
 import { assetUrl } from '../utils/assetUrl';
+import { exportScenarioToGpx, exportScenarioToKml } from '../utils/mapExport';
+import { downloadStandaloneOfflineRoadbook } from '../utils/offlineExport';
 import { TrailMapLightbox } from './TrailMapLightbox';
 
 interface ItineraryViewProps {
@@ -95,11 +100,35 @@ export function ItineraryView({
           </div>
           <div className="flex flex-wrap items-center gap-2 no-print">
             <button
+              onClick={() => exportScenarioToKml(scenario, useAlpineSafeDetour)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+              title="Exporter itinéraire + tous les points pour Google My Maps et Maps.me"
+            >
+              <MapIcon className="w-3.5 h-3.5" />
+              .KML (Google/Maps.me)
+            </button>
+            <button
+              onClick={() => exportScenarioToGpx(scenario, useAlpineSafeDetour)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer"
+              title="Exporter en GPX pour Maps.me / Organic Maps"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              .GPX
+            </button>
+            <button
+              onClick={() => downloadStandaloneOfflineRoadbook(scenario, useAlpineSafeDetour)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold cursor-pointer"
+              title="Télécharger un fichier Roadbook complet utilisable 100% hors-ligne"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Hors-ligne .HTML
+            </button>
+            <button
               onClick={onExportJson}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              Exporter JSON
+              JSON
             </button>
             <button
               onClick={() => fileInputRef.current?.click()}
@@ -137,6 +166,9 @@ export function ItineraryView({
               (s, d) => s + (useAlpineSafeDetour && d.altDistanceKm ? d.altDistanceKm : d.distanceKm),
               0
             );
+            const freeNightsCount = sc.days.filter(
+              (d) => RV_SPOTS.find((rv) => rv.id === d.rvSpotId)?.isFree
+            ).length;
             return (
               <button
                 key={sc.id}
@@ -181,8 +213,13 @@ export function ItineraryView({
                   <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{sc.summary}</p>
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-200/80 space-y-1.5">
-                  <div className="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">
-                    🎟️ {sc.decisionMatrix.mountainCollectiveIncluded}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">
+                      🎟️ {sc.decisionMatrix.mountainCollectiveIncluded}
+                    </span>
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 text-[10px] font-extrabold">
+                      🌙 {freeNightsCount}/{sc.days.length} nuits GRATUITES ($0)
+                    </span>
                   </div>
                   <div className="text-[11px] font-semibold text-[#0F233A] leading-snug">
                     🏆 {sc.decisionMatrix.bestAdvantage}
@@ -369,6 +406,7 @@ export function ItineraryView({
           const chosenResortId = customResorts[dayKey] ?? day.defaultResortId ?? '';
           const chosenResort = RESORTS.find((r) => r.id === chosenResortId);
           const rvSpot = RV_SPOTS.find((s) => s.id === day.rvSpotId);
+          const logistics = getDayLogistics(day);
           const isExpanded = expandAllDays || activeDayNum === day.dayNumber;
           const highRisk = dist >= 700 || (Boolean(chosenResort) && dist >= 500);
           const heavyDrive = !highRisk && dist >= 500;
@@ -417,6 +455,22 @@ export function ItineraryView({
                 <div className="lg:col-span-8 p-4 sm:p-5 flex flex-col justify-between gap-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
+                            logistics.nightIsFree
+                              ? 'bg-emerald-100 border-emerald-300 text-emerald-900'
+                              : 'bg-amber-100 border-amber-300 text-amber-900'
+                          }`}
+                        >
+                          {logistics.nightBadge}
+                        </span>
+                        {logistics.daySkiParking && (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 border border-sky-200 text-sky-900">
+                            🎿 Parking ski {logistics.daySkiParking.isFree ? 'GRATUIT ($0)' : 'Payant'}
+                          </span>
+                        )}
+                      </div>
                       <h3 className="text-base sm:text-xl font-extrabold text-[#0F233A]">{day.title}</h3>
                       <div className="text-xs text-slate-500 font-medium mt-0.5">
                         {day.from} <ArrowRight className="w-3 h-3 inline mx-0.5" /> {day.to}
@@ -474,6 +528,21 @@ export function ItineraryView({
                       )}
                     </div>
                   </div>
+
+                  {/* COMPACT WILDLIFE & SIGHTS PREVIEW (VISIBLE EVEN COLLAPSED) */}
+                  {logistics.wildlife.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-extrabold text-slate-600">🦌 Bêtes sur la route :</span>
+                      {logistics.wildlife.map((w) => (
+                        <span
+                          key={w.species}
+                          className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold"
+                        >
+                          {w.emoji} {w.species} ({w.chance})
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   {/* PHOTO THUMBNAIL STRIP FOR THE DAY */}
                   <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -540,13 +609,25 @@ export function ItineraryView({
                     </select>
                   </div>
 
-                  {/* NUIT RV */}
+                  {/* NUIT RV & PARKING JOUR SKI */}
                   <div className="rounded-2xl bg-emerald-50/60 border border-emerald-200/70 p-3 space-y-1.5">
-                    <div className="font-bold text-emerald-900 flex items-center gap-1">
-                      <BedDouble className="w-3.5 h-3.5" />
-                      🚐 Nuit Camping-Car
+                    <div className="font-bold text-emerald-900 flex items-center justify-between gap-1">
+                      <span className="inline-flex items-center gap-1">
+                        <BedDouble className="w-3.5 h-3.5" />
+                        🚐 Dodo &amp; Parking Ski
+                      </span>
+                      <span
+                        className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                          logistics.nightIsFree
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-amber-400 text-slate-950'
+                        }`}
+                      >
+                        {logistics.nightIsFree ? 'GRATUIT ($0)' : 'PAYANT'}
+                      </span>
                     </div>
-                    <p className="text-slate-800 font-medium leading-relaxed">{day.rvNightLabel}</p>
+                    <p className="text-slate-800 font-semibold leading-relaxed">{day.rvNightLabel}</p>
+                    <p className="text-[11px] text-slate-600">{logistics.nightDistanceNote}</p>
                     {rvSpot && (
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         <a
@@ -569,6 +650,36 @@ export function ItineraryView({
                         )}
                       </div>
                     )}
+                    {logistics.freeNightAlt && (
+                      <div className="rounded-xl bg-white border border-emerald-200 p-2 text-[11px] space-y-0.5">
+                        <div className="font-extrabold text-emerald-800">
+                          💡 Option nuit GRATUITE ($0) plus loin : {logistics.freeNightAlt.label}
+                        </div>
+                        <div className="text-slate-600">{logistics.freeNightAlt.distanceNote}</div>
+                        {logistics.freeNightAlt.googleMapsUrl && (
+                          <a
+                            href={logistics.freeNightAlt.googleMapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline pt-0.5"
+                          >
+                            <MapPin className="w-3 h-3" />
+                            Maps Option $0
+                          </a>
+                        )}
+                      </div>
+                    )}
+                    {logistics.daySkiParking && (
+                      <div className="rounded-xl bg-sky-50 border border-sky-200 p-2 text-[11px] space-y-0.5">
+                        <div className="font-extrabold text-sky-900">
+                          🎿 Parking Jour Pistes : {logistics.daySkiParking.label}
+                        </div>
+                        <div className="text-sky-950/90">{logistics.daySkiParking.distanceNote}</div>
+                        {logistics.daySkiParking.shuttleNote && (
+                          <div className="text-slate-600">{logistics.daySkiParking.shuttleNote}</div>
+                        )}
+                      </div>
+                    )}
                     {day.dumpPropaneReminder && (
                       <div className="text-[11px] text-amber-900 bg-amber-100/80 rounded-xl px-2.5 py-1.5 flex items-start gap-1">
                         <Fuel className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700" />
@@ -586,12 +697,52 @@ export function ItineraryView({
                     <p className="text-slate-700 leading-relaxed">{day.foodSummary}</p>
                   </div>
 
-                  {/* A VOIR / A EVITER */}
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-                    <div className="font-bold text-[#0F233A]">📸 À Voir / ⚠️ À Éviter</div>
+                  {/* A VOIR, ANIMAUX & A EVITER */}
+                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                    <div className="font-bold text-[#0F233A]">📸 À Voir &amp; 🦌 Bêtes sur la route</div>
+                    {logistics.sights.length > 0 && (
+                      <div className="space-y-1">
+                        {logistics.sights.map((s) => (
+                          <div
+                            key={s.name}
+                            className="rounded-xl bg-white border border-slate-200 p-2 text-[11px] space-y-0.5"
+                          >
+                            <div className="font-bold text-[#0F233A] flex items-center justify-between gap-1">
+                              <span>
+                                {s.emoji} {s.name}
+                              </span>
+                              {s.googleMapsUrl && (
+                                <a
+                                  href={s.googleMapsUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-sky-700 hover:underline shrink-0"
+                                >
+                                  Maps
+                                </a>
+                              )}
+                            </div>
+                            <div className="text-slate-600 leading-snug">{s.note}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <p className="text-slate-700 leading-relaxed">
-                      <strong className="text-emerald-700">Voir :</strong> {day.seeOnRoute}
+                      <strong className="text-emerald-700">À retenir :</strong> {day.seeOnRoute}
                     </p>
+                    {logistics.wildlife.length > 0 && (
+                      <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2 space-y-1 text-[11px]">
+                        <div className="font-extrabold text-emerald-900">🐾 Animaux espérés sur ce tronçon :</div>
+                        {logistics.wildlife.map((w) => (
+                          <div key={w.species} className="text-emerald-950 leading-snug">
+                            <strong>
+                              {w.emoji} {w.species} ({w.chance})
+                            </strong>{' '}
+                            — {w.where}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     <p className="text-rose-800 leading-relaxed flex items-start gap-1">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600" />
                       <span>{day.avoidOnRoute}</span>

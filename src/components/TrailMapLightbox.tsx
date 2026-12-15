@@ -47,7 +47,6 @@ export function TrailMapLightbox({
   }, [clampZoom, onClose, resetView]);
 
   const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
     const delta = e.deltaY < 0 ? 0.35 : -0.35;
     setZoom((z) => {
       const next = clampZoom(z + delta);

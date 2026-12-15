@@ -256,7 +256,58 @@ export interface ChecklistItem {
   id: string;
   category: 'Avant le départ' | 'Prise en main Calgary' | 'Routine Hiver MH-A' | 'Retour Calgary';
   text: string;
+  title?: string;
+  why?: string;
+  when?: string;
+  emoji?: string;
   critical?: boolean;
+}
+
+export interface WinterRuleVisual {
+  id: string;
+  title: string;
+  severity: 'critical' | 'warning' | 'info';
+  summary: string;
+  image: string;
+  tempBadge: string;
+  whatIsIt: string;
+  alertThreshold: string;
+  actionReflex: string;
+}
+
+export interface DayWildlifeSpot {
+  emoji: string;
+  species: string;
+  chance: string;
+  where: string;
+}
+
+export interface DayRouteSight {
+  emoji: string;
+  name: string;
+  note: string;
+  googleMapsUrl?: string;
+}
+
+export interface DayLogisticsInfo {
+  nightIsFree: boolean;
+  nightBadge: string;
+  nightDistanceNote: string;
+  freeNightAlt?: {
+    label: string;
+    distanceNote: string;
+    spotId?: string;
+    googleMapsUrl?: string;
+  };
+  daySkiParking?: {
+    label: string;
+    isFree: boolean;
+    distanceNote: string;
+    shuttleNote?: string;
+    googleMapsUrl?: string;
+  };
+  wildlife: DayWildlifeSpot[];
+  sights: DayRouteSight[];
 }
 
 export interface WeatherForecast {

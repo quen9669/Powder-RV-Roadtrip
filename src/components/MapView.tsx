@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import {
   AlertTriangle,
+  Compass,
+  Download,
   ExternalLink,
   Layers,
+  Map as MapIcon,
   MapPin,
   Navigation,
   Phone,
@@ -22,6 +25,7 @@ import {
   WINTER_STATUS_META,
   ZONE_LABELS,
 } from '../utils/labels';
+import { exportScenarioToGpx, exportScenarioToKml, getGoogleMapsRouteParts } from '../utils/mapExport';
 
 type MapFilterGroup =
   | 'all'
@@ -80,6 +84,8 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [basemap, setBasemap] = useState<'osm' | 'topo'>('osm');
   const [selected, setSelected] = useState<SelectedEntity>(null);
+  const [showExportHelp, setShowExportHelp] = useState(false);
+  const gMapsParts = useMemo(() => getGoogleMapsRouteParts(activeScenario), [activeScenario]);
 
   const routeLatLngs = useMemo(() => {
     const pts: [number, number][] = [];
@@ -426,6 +432,57 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
             </button>
           ))}
         </div>
+
+        {/* EXPORT GOOGLE MAPS & MAPS.ME */}
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              onClick={() => exportScenarioToKml(activeScenario, false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Exporter .KML (Google Maps &amp; Maps.me)
+            </button>
+            <button
+              onClick={() => exportScenarioToGpx(activeScenario, false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              Exporter .GPX (Maps.me)
+            </button>
+            <a
+              href={gMapsParts.outboundUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F233A] font-bold"
+            >
+              <MapIcon className="w-3.5 h-3.5 text-sky-600" />
+              Google Maps Aller
+            </a>
+            <a
+              href={gMapsParts.returnUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F233A] font-bold"
+            >
+              <MapIcon className="w-3.5 h-3.5 text-amber-600" />
+              Retour
+            </a>
+          </div>
+          <button
+            onClick={() => setShowExportHelp((v) => !v)}
+            className="text-[11px] font-bold text-sky-700 hover:underline cursor-pointer"
+          >
+            {showExportHelp ? 'Masquer l’aide import' : '? Comment importer dans Maps.me / Google Maps'}
+          </button>
+        </div>
+
+        {showExportHelp && (
+          <div className="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-[11px] text-sky-950 space-y-1">
+            <div><strong>Maps.me / Organic Maps (100% hors ligne) :</strong> téléchargez le <strong>.KML</strong> ou <strong>.GPX</strong>, ouvrez le fichier sur iPhone/Android → choisir <em>Maps.me / Organic Maps</em> (pensez à télécharger les cartes Alberta, Montana, Wyoming, Idaho et Utah en Wi-Fi).</div>
+            <div><strong>Google My Maps :</strong> sur PC, allez sur <em>mymaps.google.com → Créer une carte → Importer le .KML</em> pour retrouver tous les calques (Stations, RV Gratuits $0, Vidanges, Restos) dans Google Maps sur téléphone.</div>
+          </div>
+        )}
       </div>
 
       {/* AIRBNB SPLIT-VIEW: LEFT PHOTO LIST (lg+) + LEAFLET MAP */}
