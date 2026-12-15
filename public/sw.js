@@ -1,4 +1,4 @@
-const CACHE_NAME = 'powder-rv-offline-v3';
+const CACHE_NAME = 'powder-rv-offline-v4';
 const PRECACHE_CORE = ['./', './index.html', './favicon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

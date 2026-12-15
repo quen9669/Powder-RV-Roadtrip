@@ -456,6 +456,8 @@ export function DashboardView({
                     <img
                       src={assetUrl(resort.heroImage)}
                       alt={resort.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
@@ -590,6 +592,8 @@ export function DashboardView({
                   <img
                     src={assetUrl(place.image)}
                     alt={place.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-bold">
@@ -731,6 +735,8 @@ export function DashboardView({
                     <img
                       src={assetUrl(r.heroImage)}
                       alt={r.shortName}
+                      loading="lazy"
+                      decoding="async"
                       className="w-10 h-10 rounded-xl object-cover shrink-0"
                     />
                     <div className="min-w-0">
@@ -800,6 +806,8 @@ export function DashboardView({
                         <img
                           src={assetUrl(r.heroImage)}
                           alt={r.shortName}
+                          loading="lazy"
+                          decoding="async"
                           className="w-9 h-9 rounded-lg object-cover shrink-0"
                         />
                         <div>

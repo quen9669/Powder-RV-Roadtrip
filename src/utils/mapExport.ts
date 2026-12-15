@@ -21,6 +21,8 @@ export const ALL_KML_ICON_KEYS = [
   'day-11',
   'ski',
   'rv-free',
+  'rv-day-free',
+  'rv-lot-paid',
   'rv-paid',
   'dump',
   'propane',
@@ -114,10 +116,16 @@ export function getRvVisualMeta(spot: RvSpot): MapVisualMeta {
     return { iconKey: 'alert', emoji: '⛔', hex: '#DC2626', gpxSym: 'Danger Area' };
   }
   if (spot.category === 'dump_station') {
-    return { iconKey: 'dump', emoji: '💧', hex: '#0EA5E9', gpxSym: 'Restroom' };
+    return { iconKey: 'dump', emoji: '💧', hex: '#0284C7', gpxSym: 'Restroom' };
   }
   if (spot.category === 'propane') {
     return { iconKey: 'propane', emoji: '🔥', hex: '#EA580C', gpxSym: 'Gas Station' };
+  }
+  if (spot.category === 'overnight_lot' && spot.isFree) {
+    return { iconKey: 'rv-day-free', emoji: '$0', hex: '#0891B2', gpxSym: 'Parking Area' };
+  }
+  if (spot.category === 'overnight_lot') {
+    return { iconKey: 'rv-lot-paid', emoji: '🎿', hex: '#4F46E5', gpxSym: 'Campground' };
   }
   if (spot.isFree) {
     return { iconKey: 'rv-free', emoji: '$0', hex: '#059669', gpxSym: 'Campground' };

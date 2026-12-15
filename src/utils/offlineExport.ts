@@ -7,7 +7,7 @@ import type { ItineraryScenario } from '../types';
 import { assetUrl } from './assetUrl';
 import { getPlaceVisualMeta, getRvVisualMeta } from './mapExport';
 
-export const OFFLINE_CACHE_NAME = 'powder-rv-offline-v3';
+export const OFFLINE_CACHE_NAME = 'powder-rv-offline-v4';
 export const OFFLINE_CACHED_AT_KEY = 'powder_rv_offline_cached_at';
 
 export function collectOfflineAssetUrls(): string[] {
@@ -44,7 +44,27 @@ export function collectOfflineAssetUrls(): string[] {
 export async function cacheOfflinePack(
   onProgress?: (done: number, total: number) => void
 ): Promise<{ cached: number; failed: number; total: number }> {
-  const urls = collectOfflineAssetUrls();
+  const urlSet = new Set(collectOfflineAssetUrls());
+
+  try {
+    const manifestUrl = assetUrl('/offline-chunks.json');
+    const manifestRes = await fetch(manifestUrl, { cache: 'no-cache' });
+    if (manifestRes.ok) {
+      const chunks = (await manifestRes.json()) as unknown;
+      if (Array.isArray(chunks)) {
+        urlSet.add(manifestUrl);
+        for (const chunk of chunks) {
+          if (typeof chunk === 'string' && chunk.length > 0) {
+            urlSet.add(assetUrl(`/${chunk}`));
+          }
+        }
+      }
+    }
+  } catch {
+    // Dev server or offline: fall back to DOM script/link URLs
+  }
+
+  const urls = Array.from(urlSet);
   const total = urls.length;
 
   if (!('caches' in window)) {

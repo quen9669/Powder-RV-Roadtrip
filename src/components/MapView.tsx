@@ -454,8 +454,10 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
           <span><strong>1..11</strong> Étapes</span>
           <span>⛷️ Stations</span>
-          <span><strong className="text-emerald-700">$0</strong> RV Gratuit</span>
-          <span>🚐 RV Payant</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#059669] inline-block" /> $0 Nuit Gratuite</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0891B2] inline-block" /> $0 Parking Jour Ski</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#4F46E5] inline-block" /> 🎿 Lot Pistes Payant</span>
+          <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] inline-block" /> 🚐 RV Park 30A</span>
           <span>💧 Vidange · 🔥 Propane</span>
           <span>🍔 Burgers · 🍺 IPA</span>
           <span>🦬 Faune (multi = bison)</span>
@@ -549,6 +551,8 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
                   <img
                     src={assetUrl(entry.image)}
                     alt={entry.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-16 h-16 rounded-xl object-cover shrink-0 bg-slate-200"
                   />
                   <div className="min-w-0 flex-1">
@@ -568,25 +572,37 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
         <div className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-slate-200/80 shadow-xs bg-white h-[68vh] min-h-[480px]">
           <div ref={mapContainerRef} className="w-full h-full" />
 
-          {/* LEGEND */}
-          <div className="hidden sm:flex items-center gap-3 absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-md border border-slate-200 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-slate-700 shadow-sm">
+          {/* LEGEND (iOverlander 7 couleurs RV + Catégories) */}
+          <div className="hidden sm:flex flex-wrap items-center gap-2.5 absolute bottom-3 left-3 right-12 z-[400] bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl px-3 py-1.5 text-[10px] font-semibold text-slate-700 shadow-sm w-fit max-w-[92%]">
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0F233A] inline-block" /> Stations
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#059669] inline-block" /> Parcs &amp; Faune
+              <span className="w-2.5 h-2.5 rounded-full bg-[#059669] inline-block" /> Gratuit ($0) / Faune
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#15803D] inline-block" /> RV Park
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0891B2] inline-block" /> Lot Jour $0
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block" /> Vidange / IPA
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4F46E5] inline-block" /> Lot Navette
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#334155] inline-block" /> Supermarché
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] inline-block" /> RV Park Payant
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="w-4 h-0.5 border-t-2 border-dashed border-amber-600 inline-block" /> Contournement RV
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7] inline-block" /> Vidange
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#EA580C] inline-block" /> Propane / Resto
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block" /> IPA / Burger
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#DC2626] inline-block" /> Alerte ⛔
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-4 h-0.5 border-t-2 border-dashed border-amber-600 inline-block" /> Détour RV
             </span>
           </div>
 
@@ -602,6 +618,8 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
                       : selected.item.image
                   )}
                   alt={selected.item.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />

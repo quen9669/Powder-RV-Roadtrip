@@ -313,7 +313,7 @@ export const RESORTS: Resort[] = [
       { url: '/images/resort-jackson-2.jpg', caption: 'Le mythique Corbet’s Couloir au sommet du Tram' },
       { url: '/images/resort-jackson-3.jpg', caption: 'Vue hivernale depuis les sommets de Jackson Hole' },
     ],
-    trailMapImage: '/maps/jackson-hole.png',
+    trailMapImage: '/maps/jackson-hole.jpg',
     phone: '+1 307-733-2292',
     tagline: 'La station la plus mythique d’Amérique du Nord : 1 262 m de dénivelé pur, le Tram rouge et Corbet’s Couloir.',
     description:

@@ -30,10 +30,11 @@ import { RV_SPOTS } from '../data/rvSpots';
 import { describeWeatherCode } from '../services/weather';
 import { assetUrl } from '../utils/assetUrl';
 import type { WeatherForecast } from '../types';
-import { PLACE_CATEGORY_META, RV_CATEGORY_META, WINTER_STATUS_META } from '../utils/labels';
 import { InteractivePisteMap } from './InteractivePisteMap';
 import { TrailMapLightbox } from './TrailMapLightbox';
 import { WeatherIcon } from './WeatherIcon';
+import { PlaceCard } from './shared/PlaceCard';
+import { RvSpotCard } from './shared/RvSpotCard';
 
 interface ResortsViewProps {
   selectedResortId: string;
@@ -206,6 +207,8 @@ export function ResortsView({
                 <img
                   src={assetUrl(r.heroImage)}
                   alt={r.shortName}
+                  loading="lazy"
+                  decoding="async"
                   className="w-10 h-10 rounded-xl object-cover shrink-0 bg-slate-200"
                 />
                 <div className="min-w-0">
@@ -316,6 +319,8 @@ export function ResortsView({
                   <img
                     src={assetUrl(photo.url)}
                     alt={photo.caption}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
@@ -705,6 +710,8 @@ export function ResortsView({
                     <img
                       src={assetUrl(resort.trailMapImage)}
                       alt={`Plan des pistes ${resort.name}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full max-h-[520px] object-contain mx-auto"
                     />
                     <span className="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-bold opacity-90 group-hover:opacity-100">
@@ -871,115 +878,7 @@ export function ResortsView({
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredZoneRvSpots.map((spot) => (
-                    <div
-                      key={spot.id}
-                      className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="relative h-36 bg-slate-200">
-                          <img src={assetUrl(spot.image)} alt={spot.name} className="w-full h-full object-cover" />
-                          <div className="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1.5">
-                            <div className="flex flex-wrap gap-1">
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                  RV_CATEGORY_META[spot.category].colorClass
-                                }`}
-                              >
-                                {RV_CATEGORY_META[spot.category].emoji} {RV_CATEGORY_META[spot.category].label}
-                              </span>
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                  WINTER_STATUS_META[spot.winterStatus].badgeClass
-                                }`}
-                              >
-                                {WINTER_STATUS_META[spot.winterStatus].label}
-                              </span>
-                            </div>
-                            {spot.pricingType !== 'warning' && (
-                              <span
-                                className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs ${
-                                  spot.isFree ? 'bg-emerald-600 text-white' : 'bg-slate-900/85 text-white'
-                                }`}
-                              >
-                                {spot.isFree ? '✅ GRATUIT ($0)' : '💳 PAYANT'}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <h4 className="text-sm font-bold text-[#0F233A]">{spot.name}</h4>
-                            {spot.verified && (
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                  spot.verified.status === 'call'
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                }`}
-                              >
-                                {spot.verified.status === 'call' ? '📞 À confirmer' : '✅ Vérifié'}
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs text-slate-600 mt-1">{spot.summary}</p>
-                          {(spot.quietHours || spot.maxNights || spot.requiresOwnChains) && (
-                            <div className="flex flex-wrap gap-1.5 mt-2">
-                              {spot.quietHours && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                                  🔇 {spot.quietHours}
-                                </span>
-                              )}
-                              {spot.maxNights && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">
-                                  ⏱️ Max {spot.maxNights} nuits
-                                </span>
-                              )}
-                              {spot.requiresOwnChains && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                                  ⛓️ Chaînes obligatoires
-                                </span>
-                              )}
-                            </div>
-                          )}
-                          <div className="mt-2 rounded-xl bg-emerald-50/60 border border-emerald-200/70 p-2 space-y-1">
-                            <div className="text-[10px] font-extrabold uppercase text-emerald-900">
-                              Ce qui est inclus / exclu :
-                            </div>
-                            {spot.includedAmenities.map((inc, idx) => (
-                              <div key={idx} className="text-[11px] text-slate-700 leading-snug">
-                                {inc}
-                              </div>
-                            ))}
-                          </div>
-                          <p className="text-[11px] text-slate-700 bg-slate-50 rounded-xl p-2 mt-2 border border-slate-100">
-                            <strong>iOverlander :</strong> {spot.ioverlanderNotes}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="px-4 pb-4 flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                        <span className="text-xs font-semibold text-slate-700">{spot.priceEstimate}</span>
-                        <div className="flex items-center gap-2">
-                          {spot.phone && (
-                            <a
-                              href={`tel:${spot.phone.replace(/[^+\d]/g, '')}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
-                            >
-                              <Phone className="w-3.5 h-3.5" />
-                              {spot.phone}
-                            </a>
-                          )}
-                          <a
-                            href={spot.googleMapsUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-500"
-                          >
-                            <MapPin className="w-3.5 h-3.5" />
-                            Maps
-                          </a>
-                        </div>
-                      </div>
-                    </div>
+                    <RvSpotCard key={spot.id} spot={spot} compact />
                   ))}
                 </div>
               </div>
@@ -1019,104 +918,7 @@ export function ResortsView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredZonePlaces.map((place) => (
-                  <div
-                    key={place.id}
-                    className={`rounded-2xl border overflow-hidden flex flex-col justify-between ${
-                      place.category === 'avoid'
-                        ? 'bg-rose-50/60 border-rose-200'
-                        : 'bg-white border-slate-200'
-                    }`}
-                  >
-                    <div>
-                      <div className="relative h-44 bg-slate-200">
-                        <img src={assetUrl(place.image)} alt={place.name} className="w-full h-full object-cover" />
-                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                          <span
-                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
-                              PLACE_CATEGORY_META[place.category].badgeClass
-                            }`}
-                          >
-                            {PLACE_CATEGORY_META[place.category].label}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[11px] font-mono-tech font-bold">
-                            {place.priceLevel}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <h4 className="text-sm font-bold text-[#0F233A] flex items-center gap-1.5">
-                            {place.mustDo && <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                            {place.name}
-                          </h4>
-                          <div className="flex flex-wrap gap-1">
-                            {place.closedDays?.includes(3) && (
-                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
-                                ⛔ Fermé mercredi
-                              </span>
-                            )}
-                            {place.verified && (
-                              <span
-                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                  place.verified.status === 'call'
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                }`}
-                              >
-                                {place.verified.status === 'call' ? '📞 À confirmer' : '✅ Vérifié'}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-[11px] font-bold text-sky-800 mt-0.5">{place.specialty}</div>
-                        <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">{place.description}</p>
-                        {place.wildlife && place.wildlife.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {place.wildlife.map((ani) => (
-                              <span
-                                key={ani}
-                                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"
-                              >
-                                {ani}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        {place.winterAccessNote && (
-                          <div className="text-[11px] text-sky-900 bg-sky-50 border border-sky-200 rounded-xl p-2 mt-2">
-                            ❄️ <strong>Accès hiver :</strong> {place.winterAccessNote}
-                          </div>
-                        )}
-                        <div className="text-[11px] text-amber-950 bg-amber-50/90 border border-amber-200/80 rounded-xl p-2 mt-2">
-                          {place.redditVerdict}
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-2">
-                          <strong>🚐 Parking RV :</strong> {place.rvParkingNote}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="px-4 pb-4 flex items-center gap-2">
-                      <a
-                        href={place.googleMapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold"
-                      >
-                        <MapPin className="w-3.5 h-3.5" />
-                        Maps ({place.city})
-                      </a>
-                      {place.phone && (
-                        <a
-                          href={`tel:${place.phone.replace(/[^+\d]/g, '')}`}
-                          className="inline-flex items-center justify-center gap-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
-                        >
-                          <Phone className="w-3.5 h-3.5" />
-                          {place.phone}
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <PlaceCard key={place.id} place={place} compact />
                 ))}
               </div>
             </div>

@@ -198,6 +198,8 @@ export function ItineraryView({
                         <img
                           src={assetUrl(sc.cardImage)}
                           alt={sc.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover object-center"
                         />
                       </div>
@@ -249,6 +251,8 @@ export function ItineraryView({
               <img
                 src={assetUrl(scenario.cardImage)}
                 alt={scenario.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full sm:w-48 h-28 rounded-lg object-cover object-center shrink-0"
               />
               <div className="space-y-1 text-center sm:text-left">
@@ -425,6 +429,8 @@ export function ItineraryView({
                   <img
                     src={assetUrl(chosenResort ? chosenResort.heroImage : day.heroImage)}
                     alt={day.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover absolute inset-0"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
@@ -561,6 +567,8 @@ export function ItineraryView({
                         <img
                           src={assetUrl(sp.url)}
                           alt={sp.label}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
