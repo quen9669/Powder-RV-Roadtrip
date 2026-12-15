@@ -5,6 +5,7 @@ import {
   Compass,
   Download,
   ExternalLink,
+  FileText,
   Layers,
   Map as MapIcon,
   MapPin,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { PLACES } from '../data/places';
 import { RESORTS } from '../data/resorts';
+import { getAlpineDetourCoords, getDayRoadCoords } from '../data/routeGeometries';
 import { RV_SPOTS } from '../data/rvSpots';
 import type { ItineraryScenario, Place, Resort, RvSpot } from '../types';
 import { assetUrl } from '../utils/assetUrl';
@@ -25,7 +27,14 @@ import {
   WINTER_STATUS_META,
   ZONE_LABELS,
 } from '../utils/labels';
-import { exportScenarioToGpx, exportScenarioToKml, getGoogleMapsRouteParts } from '../utils/mapExport';
+import {
+  exportScenarioToGpx,
+  exportScenarioToKml,
+  getGoogleMapsRouteParts,
+  getPlaceVisualMeta,
+  getRvVisualMeta,
+} from '../utils/mapExport';
+import { downloadStandaloneOfflineRoadbook } from '../utils/offlineExport';
 
 type MapFilterGroup =
   | 'all'
@@ -87,29 +96,16 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
   const [showExportHelp, setShowExportHelp] = useState(false);
   const gMapsParts = useMemo(() => getGoogleMapsRouteParts(activeScenario), [activeScenario]);
 
-  const routeLatLngs = useMemo(() => {
-    const pts: [number, number][] = [];
-    activeScenario.days.forEach((d) => {
-      d.routePoints.forEach((p) => {
-        const last = pts[pts.length - 1];
-        if (!last || last[0] !== p.lat || last[1] !== p.lng) {
-          pts.push([p.lat, p.lng]);
-        }
-      });
-    });
-    return pts;
+  const dayRoadLegs = useMemo(() => {
+    return activeScenario.days.map((d) => ({
+      day: d,
+      latLngs: getDayRoadCoords(activeScenario.id, d.dayNumber, d.routePoints).map(
+        (p) => [p.lat, p.lng] as [number, number]
+      ),
+    }));
   }, [activeScenario]);
 
-  const alpineSafeDetour: [number, number][] = useMemo(
-    () => [
-      [43.7232, -111.1109],
-      [43.4508, -111.3455],
-      [43.1652, -111.0119],
-      [43.3075, -110.7453],
-      [43.5162, -110.8634],
-    ],
-    []
-  );
+  const alpineSafeDetour: [number, number][] = useMemo(() => getAlpineDetourCoords(), []);
 
   // Filtered entity list for Airbnb-style left sidebar
   const visibleEntities = useMemo(() => {
@@ -273,21 +269,58 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
     if (!group) return;
     group.clearLayers();
 
-    if (routeLatLngs.length > 1) {
-      L.polyline(routeLatLngs, {
-        color: '#0284C7',
-        weight: 3.5,
-        opacity: 0.8,
-      }).addTo(group);
-    }
+    // Real highway geometry per day (clickable -> opens Google Maps driving leg)
+    dayRoadLegs.forEach(({ day, latLngs }, idx) => {
+      if (latLngs.length < 2) return;
+      const color = idx % 2 === 0 ? '#0284C7' : '#EA580C';
+      const line = L.polyline(latLngs, {
+        color,
+        weight: 4,
+        opacity: 0.85,
+      });
+      line.bindTooltip(
+        `🛣️ Jour ${day.dayNumber} · ${day.from} → ${day.to} (${day.distanceKm} km)`,
+        { sticky: true }
+      );
+      line.bindPopup(
+        `<div style="font-family:system-ui,sans-serif;font-size:12px;line-height:1.4">
+          <strong>Jour ${day.dayNumber} : ${day.title}</strong><br/>
+          ${day.distanceKm} km (${day.driveTimeLabel})<br/>
+          <a href="${day.googleMapsDirUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284C7;font-weight:700">🗺️ Ouvrir cette route dans Google Maps ↗</a>
+        </div>`
+      );
+      line.addTo(group);
+
+      // Numbered step pin 1..11 at destination
+      const destPt = day.routePoints[day.routePoints.length - 1] ?? day.routePoints[0];
+      if (destPt) {
+        const stepMarker = L.marker([destPt.lat, destPt.lng], {
+          icon: createPinIcon('#0F233A', String(day.dayNumber), true),
+          zIndexOffset: 650,
+        });
+        stepMarker.bindTooltip(
+          `Étape ${day.dayNumber}/${activeScenario.days.length} · ${day.to} (${day.distanceKm} km)`,
+          { direction: 'top', offset: [0, -12] }
+        );
+        stepMarker.bindPopup(
+          `<div style="font-family:system-ui,sans-serif;font-size:12px;line-height:1.4">
+            <strong>Étape ${day.dayNumber} · ${day.dateLabel}</strong><br/>
+            ${day.title}<br/>
+            🚐 <em>${day.rvNightLabel}</em><br/>
+            <a href="${day.googleMapsDirUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284C7;font-weight:700">🗺️ Trajet Google Maps ↗</a>
+          </div>`
+        );
+        stepMarker.addTo(group);
+      }
+    });
 
     L.polyline(alpineSafeDetour, {
       color: '#D97706',
-      weight: 3,
+      weight: 3.5,
       dashArray: '6 8',
-      opacity: 0.85,
+      opacity: 0.88,
     })
-      .bindTooltip('Contournement RV Safe (si Teton Pass fermé/neigeux)', { sticky: true })
+      .bindTooltip('Contournement RV Safe par Alpine WY (si Teton Pass fermé/neigeux)', { sticky: true })
       .addTo(group);
 
     visibleEntities.forEach((entry) => {
@@ -299,50 +332,34 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
 
       if (entity.kind === 'resort') {
         hex = entity.item.isFavorite ? '#0F233A' : '#0284C7';
-        glyph = '★';
+        glyph = '⛷️';
         isLarge = entity.item.isFavorite;
-        tooltip = `${entity.item.shortName} (${entity.item.snowFebCm} cm/févr.)`;
+        tooltip = `⛷️ ${entity.item.shortName} (${entity.item.snowFebCm} cm/févr.)`;
       } else if (entity.kind === 'rv') {
-        hex = RV_CATEGORY_META[entity.item.category].hex;
-        glyph =
-          entity.item.category === 'dump_station'
-            ? 'V'
-            : entity.item.category === 'propane'
-              ? 'P'
-              : entity.item.category === 'warning_no_camp'
-                ? '!'
-                : 'RV';
+        const meta = getRvVisualMeta(entity.item);
+        hex = meta.hex;
+        glyph = meta.emoji;
+        tooltip = `${meta.emoji} ${entity.item.name}`;
       } else {
-        hex = PLACE_CATEGORY_META[entity.item.category].hex;
-        glyph =
-          entity.item.category === 'avoid'
-            ? '✕'
-            : entity.item.category === 'national_park'
-              ? '🦌'
-              : entity.item.category === 'groceries'
-                ? '🛒'
-                : entity.item.category === 'ski_shop'
-                  ? '🎿'
-                  : entity.item.category === 'hot_springs'
-                    ? '♨'
-                    : entity.item.category === 'ipa_brewery'
-                      ? '🍺'
-                      : entity.item.category === 'american_food'
-                        ? '🍔'
-                        : entity.item.category === 'see'
-                          ? '◎'
-                          : '•';
+        const meta = getPlaceVisualMeta(entity.item);
+        hex = meta.hex;
+        glyph = meta.emoji;
+        const animals =
+          entity.item.wildlife && entity.item.wildlife.length > 0
+            ? ` · 🐾 ${entity.item.wildlife.join(', ')}`
+            : '';
+        tooltip = `${meta.emoji} ${entity.item.name}${animals}`;
       }
 
       const marker = L.marker([entry.coords.lat, entry.coords.lng], {
         icon: createPinIcon(hex, glyph, isLarge),
-        zIndexOffset: isLarge ? 500 : 100,
+        zIndexOffset: isLarge ? 500 : 120,
       });
       marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -10] });
       marker.on('click', () => setSelected(entity));
       marker.addTo(group);
     });
-  }, [visibleEntities, routeLatLngs, alpineSafeDetour]);
+  }, [visibleEntities, dayRoadLegs, alpineSafeDetour, activeScenario.days.length]);
 
   const focusArea = (lat: number, lng: number, zoom: number) => {
     mapRef.current?.flyTo([lat, lng], zoom, { duration: 0.7 });
@@ -433,6 +450,18 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
           ))}
         </div>
 
+        {/* LEGEND STRIP */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+          <span><strong>1..11</strong> Étapes</span>
+          <span>⛷️ Stations</span>
+          <span><strong className="text-emerald-700">$0</strong> RV Gratuit</span>
+          <span>🚐 RV Payant</span>
+          <span>💧 Vidange · 🔥 Propane</span>
+          <span>🍔 Burgers · 🍺 IPA</span>
+          <span>🦬 Faune (multi = bison)</span>
+          <span>⛔ Alertes / Éviter</span>
+        </div>
+
         {/* EXPORT GOOGLE MAPS & MAPS.ME */}
         <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -449,6 +478,13 @@ export function MapView({ activeScenario, onOpenResort }: MapViewProps) {
             >
               <Compass className="w-3.5 h-3.5" />
               Exporter .GPX (Maps.me)
+            </button>
+            <button
+              onClick={() => downloadStandaloneOfflineRoadbook(activeScenario, false)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              Hors-ligne .HTML
             </button>
             <a
               href={gMapsParts.outboundUrl}

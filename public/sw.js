@@ -1,4 +1,4 @@
-const CACHE_NAME = 'powder-rv-offline-v2';
+const CACHE_NAME = 'powder-rv-offline-v3';
 const PRECACHE_CORE = ['./', './index.html', './favicon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -31,7 +31,17 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Navigation requests: Network first, cache fallback (works offline!)
+  // Never intercept Vite dev / HMR module requests
+  if (
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.includes('/.vite/') ||
+    url.pathname.includes('node_modules')
+  ) {
+    return;
+  }
+
+  // Navigation requests: Network first so new deploys update immediately, fallback to cache offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -67,7 +77,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin static assets (JS, CSS, images, maps, SVG): Cache first, then network
+  // Same-origin static assets (hashed JS/CSS, images, maps, kml-icons, SVG): Cache first, then network
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
