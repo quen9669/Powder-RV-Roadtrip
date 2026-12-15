@@ -1,13 +1,16 @@
 import type { ItineraryScenario } from '../types';
 
 export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
-  // ================= SCENARIO 1 : LE BARBECUE XXL SUPRÊME =================
+  // ================= SCENARIO 1 : DÉGÂTS DÉGÂTS MADAME LA DIRECTRICE =================
   {
     id: 'barbecue-xxl-supreme',
-    name: '🔥 Le Barbecue XXL Suprême',
+    name: '💥 Dégâts Dégâts Madame la Directrice',
     badge: '⭐ Recommandé · Top 4 US',
     subtitle: 'Big Sky (2j) → Grand Targhee (2j) → Jackson Hole (2j) → Alta / Snowbird (2j)',
     totalSkiDays: 8,
+    cardImage: '/images/meme-degats-directrice.gif',
+    memeQuote:
+      '« Madame la directrice… dégâts, dégâts ! » — Vos 4 stations coups de cœur, poudreuse XXL et ~420 km de marge.',
     summary:
       'La boucle royale pour cocher vos 4 stations coups de cœur (8 jours gratuits Mountain Collective) tout en profitant des meilleures tables BBQ, burgers, IPA et bains thermaux. Total OSRM ≈ 3 376 km (+ trajets locaux ≈ 3 480 km), soit ~420 km de marge sous 3 900 km.',
     pros: [
@@ -380,13 +383,16 @@ export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
     ],
   },
 
-  // ================= SCENARIO 2 : LE BISON GAY =================
+  // ================= SCENARIO 2 : BENJAM PRÉJENT =================
   {
     id: 'bison-gay',
-    name: '🦬 Le Bison Gay',
+    name: '🙋‍♂️ Benjam Préjent',
     badge: '🐾 Faune Hiver & Zen (~3 211 km)',
     subtitle: 'Banff Sunshine (1j) → Yellowstone Loups/Bisons (1j plein) → Big Sky (2j) → Targhee (2j) → Jackson (1j)',
     totalSkiDays: 7,
+    cardImage: '/images/meme-benjam-prejent.gif',
+    memeQuote:
+      '« Benjam… Préjent ! » — Présent à Yellowstone (Lamar Valley), Big Sky, Grand Targhee et Jackson Hole !',
     summary:
       'Itinéraire corrigé sans étape impossible (OSRM 3 211 km = ~689 km de marge !) avec 1 journée complète dédiée au Safari Loups & Bisons de Lamar Valley (Yellowstone Nord) + 7 jours de ski réels entre Banff, Big Sky, Grand Targhee et Jackson Hole.',
     pros: [
@@ -734,13 +740,16 @@ export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
     ],
   },
 
-  // ================= SCENARIO 3 : LE LOUP RECEVEUR =================
+  // ================= SCENARIO 3 : ALLONS ALLONS =================
   {
     id: 'loup-receveur',
-    name: '🐺 Le Loup Receveur',
+    name: '🦛 Allons Allons',
     badge: '🔥 Méga Boucle 6 Stations US',
     subtitle: 'Big Sky + Grand Targhee + Jackson Hole + Alta/Snowbird + Snowbasin (~3 440 km)',
     totalSkiDays: 8,
+    cardImage: '/images/meme-allons-allons.gif',
+    memeQuote:
+      '« Ouh là là… Oh allons, allons, allons ! » — En route pour la méga boucle 6 stations US jusqu’à Snowbasin.',
     summary:
       'Version corrigée et réaliste de la méga boucle US : coche les 6 stations américaines (Big Sky 2j, Targhee 2j, Jackson 2j, Alta/Snowbird 1j + Snowbasin 1j sur le chemin du retour I-15) et remonte dormir à Idaho Falls J9 puis Great Falls J10 pour supprimer l’ancien J11 impossible (3 440 km OSRM).',
     pros: [
@@ -1087,13 +1096,16 @@ export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
     ],
   },
 
-  // ================= SCENARIO 4 : L'AIGLE CHAUVE =================
+  // ================= SCENARIO 4 : CANDICE BALOCHE =================
   {
     id: 'aigle-chauve',
-    name: "🦅 L'Aigle Chauve",
+    name: '👑 Candice Baloche',
     badge: '🇨🇦 Le Plus Reposant (3 013 km)',
     subtitle: 'Big Sky (2j) + Grand Targhee (2j) + Jackson Hole (2j) + Banff / Lake Louise (2j)',
     totalSkiDays: 8,
+    cardImage: '/images/meme-candice-baloche.gif',
+    memeQuote:
+      '« Candice Baloche — Miss Morbihan & Reine du confort ! » — La boucle la plus chill (3 013 km) avec final Banff & Lake Louise.',
     summary:
       'La boucle la plus reposante (3 013 km OSRM = 887 km de marge !) : vos 3 géants du Nord US (Big Sky, Grand Targhee, Jackson Hole) suivis d’un final à Banff Sunshine & Lake Louise (navettes SkiBig3 gratuites avec le Mountain Collective) et retour à Calgary en 1h15–1h30 le J11 !',
     pros: [
@@ -1442,7 +1454,7 @@ export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
     badge: '🚀 Défi Extrême 7 Stations',
     subtitle: 'Banff + Big Sky + Targhee + Jackson Hole + Alta + Snowbird + Snowbasin (~3 489 km)',
     totalSkiDays: 8,
-    cardImage: '/images/meme-why-are-you-gay.jpg',
+    cardImage: '/images/meme-why-are-you-gay.gif',
     memeQuote: '« Why are you gae? — Parce qu’on enchaîne 7 stations légendaires et ~3 489 km en 10 nuits ! »',
     summary:
       'Défi extrême pour cocher SEPT stations différentes (~3 489 km OSRM = ~411 km de marge) ! Attention : J2 (642 km + ski Banff) et J3 (609 km + ski Big Sky) sont extrêmement denses — signalés automatiquement par nos badges rouges de faisabilité.',
@@ -1476,9 +1488,9 @@ export const ITINERARY_SCENARIOS: ItineraryScenario[] = [
         to: 'Stoney Nakoda / Banff, AB',
         distanceKm: 86,
         driveTimeLabel: '~1h15 en RV',
-        heroImage: '/images/meme-why-are-you-gay.jpg',
+        heroImage: '/images/meme-why-are-you-gay.gif',
         spotPhotos: [
-          { url: '/images/meme-why-are-you-gay.jpg', label: 'Why Are You Gay? Grand Slam' },
+          { url: '/images/meme-why-are-you-gay.gif', label: 'Why Are You Gay? Grand Slam' },
           { url: '/images/real-rv-free-stoney-nakoda.jpg', label: 'Stoney Nakoda Hwy 1' },
         ],
         skiSummary: 'Briefing MH-A l’après-midi + route vers le pied des Rocheuses (86 km).',

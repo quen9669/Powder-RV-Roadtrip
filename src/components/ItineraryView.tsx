@@ -161,14 +161,16 @@ export function ItineraryView({
                     </span>
                   </div>
                   {sc.cardImage && (
-                    <div className="relative mb-2.5 rounded-xl overflow-hidden aspect-[16/9] border border-slate-200 bg-slate-900">
-                      <img
-                        src={assetUrl(sc.cardImage)}
-                        alt={sc.name}
-                        className="w-full h-full object-cover object-top"
-                      />
+                    <div className="mb-2.5 space-y-1.5">
+                      <div className="rounded-xl overflow-hidden aspect-[16/9] border border-slate-200 bg-slate-900">
+                        <img
+                          src={assetUrl(sc.cardImage)}
+                          alt={sc.name}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
                       {sc.memeQuote && (
-                        <div className="absolute inset-x-0 bottom-0 bg-black/75 px-2.5 py-1.5 text-[10px] font-bold text-white leading-tight">
+                        <div className="rounded-lg bg-slate-900 px-2.5 py-1 text-[10px] font-bold text-amber-200 leading-tight">
                           {sc.memeQuote}
                         </div>
                       )}
@@ -210,11 +212,11 @@ export function ItineraryView({
               <img
                 src={assetUrl(scenario.cardImage)}
                 alt={scenario.name}
-                className="w-full sm:w-44 h-28 rounded-lg object-cover object-top shrink-0"
+                className="w-full sm:w-48 h-28 rounded-lg object-cover object-center shrink-0"
               />
               <div className="space-y-1 text-center sm:text-left">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
-                  🎙️ Édition Spéciale Défi 7 Stations
+                  🎬 {scenario.name} · {scenario.badge}
                 </div>
                 {scenario.memeQuote && (
                   <p className="text-sm font-bold text-white leading-snug">{scenario.memeQuote}</p>

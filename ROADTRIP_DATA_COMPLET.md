@@ -1,6 +1,6 @@
 # Powder RV Roadtrip — Dossier Data Complet (Calgary -> US Rockies, Fevrier 2027)
 
-> Document genere automatiquement depuis les donnees exactes de l'application (`src/data/*.ts`) le 2026-12-14.
+> Document genere automatiquement depuis les donnees exactes de l'application (`src/data/*.ts`) le 2026-12-15.
 > Public cible : **5 skieurs / snowboarders**, pass **Mountain Collective**, camping-car **CanaDream MH-A Maxi Motorhome** au depart de Calgary (19 fevrier -> 1er mars 2027, 10 nuits / 11 jours).
 
 ---
@@ -401,15 +401,16 @@
 
 | # | Nom | ID | Badge | Jours Ski | Km Total (direct) | Marge / 3900 km | Etape Max | Conseil Conducteur |
 |---:|---|---|---|---:|---:|---:|---|---|
-| 1 | **🔥 Le Barbecue XXL Suprême** | `barbecue-xxl-supreme` | ⭐ Recommandé · Top 4 US | 8j | 3376 km | +524 km | Jour 10 : 579 km + Jour 11 : 524 km | 2 conducteurs recommandés (compter +25 % sur les temps voiture en RV) |
-| 2 | **🦬 Le Bison Gay** | `bison-gay` | 🐾 Faune Hiver & Zen (~3 211 km) | 7j | 3211 km | +689 km | Jour 10 : 579 km + Jour 11 : 524 km | Très fluide à 2 conducteurs |
-| 3 | **🐺 Le Loup Receveur** | `loup-receveur` | 🔥 Méga Boucle 6 Stations US | 8j | 3440 km | +460 km | Jour 10 : 579 km + Jour 11 : 524 km | 2 conducteurs recommandés (départ 5h15 J11 de Great Falls) |
-| 4 | **🦅 L'Aigle Chauve** | `aigle-chauve` | 🇨🇦 Le Plus Reposant (3 013 km) | 8j | 3013 km | +887 km | Jour 9 : 642 km (sans ski) | Le scénario le plus confortable et équilibré du lot |
+| 1 | **💥 Dégâts Dégâts Madame la Directrice** | `barbecue-xxl-supreme` | ⭐ Recommandé · Top 4 US | 8j | 3376 km | +524 km | Jour 10 : 579 km + Jour 11 : 524 km | 2 conducteurs recommandés (compter +25 % sur les temps voiture en RV) |
+| 2 | **🙋‍♂️ Benjam Préjent** | `bison-gay` | 🐾 Faune Hiver & Zen (~3 211 km) | 7j | 3211 km | +689 km | Jour 10 : 579 km + Jour 11 : 524 km | Très fluide à 2 conducteurs |
+| 3 | **🦛 Allons Allons** | `loup-receveur` | 🔥 Méga Boucle 6 Stations US | 8j | 3440 km | +460 km | Jour 10 : 579 km + Jour 11 : 524 km | 2 conducteurs recommandés (départ 5h15 J11 de Great Falls) |
+| 4 | **👑 Candice Baloche** | `aigle-chauve` | 🇨🇦 Le Plus Reposant (3 013 km) | 8j | 3013 km | +887 km | Jour 9 : 642 km (sans ski) | Le scénario le plus confortable et équilibré du lot |
 | 5 | **🎙️ Why Are You Gay?** | `why-are-you-gay` | 🚀 Défi Extrême 7 Stations | 8j | 3489 km | +411 km | Jour 2 : 642 km (+ ski) · Jour 3 : 609 km (+ ski) | 2–3 conducteurs OBLIGATOIRES (alertes faisabilité J2/J3 actives) |
 
-### 🔥 Le Barbecue XXL Suprême (`barbecue-xxl-supreme`)
+### 💥 Dégâts Dégâts Madame la Directrice (`barbecue-xxl-supreme`)
 - **Sous-titre :** Big Sky (2j) → Grand Targhee (2j) → Jackson Hole (2j) → Alta / Snowbird (2j)
 - **Resume :** La boucle royale pour cocher vos 4 stations coups de cœur (8 jours gratuits Mountain Collective) tout en profitant des meilleures tables BBQ, burgers, IPA et bains thermaux. Total OSRM ≈ 3 376 km (+ trajets locaux ≈ 3 480 km), soit ~420 km de marge sous 3 900 km.
+- **Citation Meme (/images/meme-degats-directrice.gif) :** « Madame la directrice… dégâts, dégâts ! » — Vos 4 stations coups de cœur, poudreuse XXL et ~420 km de marge.
 - **Mountain Collective :** 🎟️ 100 % INCLUS · 0 $ de forfait (Tram Big Sky en supplément Autocharge)
 - **Principal avantage :** Équilibre idéal entre vos 4 stations phares, bouffe US et marge de sécurité ~420 km.
 - **Compromis principal :** J2 (447 km) donne une grosse demi-journée à Big Sky ; J11 demande un départ à 5h15 de Great Falls.
@@ -437,9 +438,10 @@
 | J10 | Dim. 28 Févr. 2027 | 🛣️ Remontée I-15 : Idaho Falls → Great Falls (579 km) (Idaho Falls, ID -> Great Falls, MT) | 579 km | ~7h15–7h45 en RV (via Monida & Elk Park Pass) | Journée autoroutière I-15 par Monida Pass (frontière ID/MT) et Elk Park Pass (entre Butte et Helena). | Great Falls (MT) — à 524 km de Calgary | Dîner road-trip à Helena ou Great Falls + derniers achats. | https://www.google.com/maps/dir/?api=1&origin=Idaho+Falls+ID&destination=Great+Falls+MT |
 | J11 | Lun. 1er Mars 2027 | 🇨🇦 Great Falls → Retour CanaDream Calgary (524 km · < 12h00) (Great Falls, MT -> Calgary (CanaDream Crosspointe Dr)) | 524 km | ~6h30–7h00 en RV (+ douane canada) | Pas de ski — Départ IMPÉRATIF à 5h00–5h15 de Great Falls pour rendre avant 12h00. | Fin du voyage · Vol / Hôtel Calgary | 🥐 Petit-déjeuner à bord ; Tim Hortons au passage de la frontière canadienne ! | https://www.google.com/maps/dir/?api=1&origin=Great+Falls+MT&destination=292154+Crosspointe+Drive+Rocky+View+County+AB |
 
-### 🦬 Le Bison Gay (`bison-gay`)
+### 🙋‍♂️ Benjam Préjent (`bison-gay`)
 - **Sous-titre :** Banff Sunshine (1j) → Yellowstone Loups/Bisons (1j plein) → Big Sky (2j) → Targhee (2j) → Jackson (1j)
 - **Resume :** Itinéraire corrigé sans étape impossible (OSRM 3 211 km = ~689 km de marge !) avec 1 journée complète dédiée au Safari Loups & Bisons de Lamar Valley (Yellowstone Nord) + 7 jours de ski réels entre Banff, Big Sky, Grand Targhee et Jackson Hole.
+- **Citation Meme (/images/meme-benjam-prejent.gif) :** « Benjam… Préjent ! » — Présent à Yellowstone (Lamar Valley), Big Sky, Grand Targhee et Jackson Hole !
 - **Mountain Collective :** 🎟️ 100 % INCLUS · 0 $ de forfait (7 jours gratuits sur 4 stations)
 - **Principal avantage :** Zéro journée irréaliste : vraie journée safari faune d’hiver + 689 km de marge confortable.
 - **Compromis principal :** Pas d’Utah ni de 2e jour à Jackson Hole.
@@ -466,9 +468,10 @@
 | J10 | Dim. 28 Févr. 2027 | 🛣️ Remontée I-15 : Idaho Falls → Great Falls (579 km) (Idaho Falls, ID -> Great Falls, MT) | 579 km | ~7h15–7h45 en RV | Remontée calme via Monida Pass et Elk Park Pass jusqu’à Great Falls. | Great Falls (MT) | Halte déjeuner Bozeman ou Helena + derniers achats. | https://www.google.com/maps/dir/?api=1&origin=Idaho+Falls+ID&destination=Great+Falls+MT |
 | J11 | Lun. 1er Mars 2027 | 🇨🇦 Great Falls → Retour CanaDream Calgary (524 km · < 12h00) (Great Falls, MT -> Calgary (CanaDream)) | 524 km | ~6h30–7h00 en RV | Départ 5h15 de Great Falls — retour CanaDream avant 12h00. | Fin du voyage Calgary | Tim Hortons au passage frontière. | https://www.google.com/maps/dir/?api=1&origin=Great+Falls+MT&destination=292154+Crosspointe+Drive+Rocky+View+County+AB |
 
-### 🐺 Le Loup Receveur (`loup-receveur`)
+### 🦛 Allons Allons (`loup-receveur`)
 - **Sous-titre :** Big Sky + Grand Targhee + Jackson Hole + Alta/Snowbird + Snowbasin (~3 440 km)
 - **Resume :** Version corrigée et réaliste de la méga boucle US : coche les 6 stations américaines (Big Sky 2j, Targhee 2j, Jackson 2j, Alta/Snowbird 1j + Snowbasin 1j sur le chemin du retour I-15) et remonte dormir à Idaho Falls J9 puis Great Falls J10 pour supprimer l’ancien J11 impossible (3 440 km OSRM).
+- **Citation Meme (/images/meme-allons-allons.gif) :** « Ouh là là… Oh allons, allons, allons ! » — En route pour la méga boucle 6 stations US jusqu’à Snowbasin.
 - **Mountain Collective :** 🎟️ 100 % INCLUS · 0 $ de forfait (6 stations US cochées !)
 - **Principal avantage :** Vous skiez les 6 stations US du road trip TOUT en gardant un J11 faisable depuis Great Falls !
 - **Compromis principal :** Enchaînement soutenu entre J7 (457 km) et J9 (Snowbasin + 320 km jusqu’à Idaho Falls).
@@ -495,9 +498,10 @@
 | J10 | Dim. 28 Févr. 2027 | 🛣️ Remontée I-15 : Idaho Falls → Great Falls (579 km) (Idaho Falls, ID -> Great Falls, MT) | 579 km | ~7h15–7h45 en RV (via Monida & Elk Park Pass) | Liaison I-15 jusqu’à Great Falls pour rendre le dernier matin totalement faisable. | Great Falls, MT (GRATUIT) | Burgers Helena / Great Falls. | https://www.google.com/maps/dir/?api=1&origin=Idaho+Falls+ID&destination=Great+Falls+MT |
 | J11 | Lun. 1er Mars 2027 | 🇨🇦 Great Falls → Retour Calgary (524 km · < 12h00) (Great Falls, MT -> Calgary (CanaDream)) | 524 km | ~6h30–7h00 en RV | Départ 5h15 de Great Falls — restitution CanaDream avant 12h00. | Retour CanaDream Calgary | Café à bord. | https://www.google.com/maps/dir/?api=1&origin=Great+Falls+MT&destination=292154+Crosspointe+Drive+Rocky+View+County+AB |
 
-### 🦅 L'Aigle Chauve (`aigle-chauve`)
+### 👑 Candice Baloche (`aigle-chauve`)
 - **Sous-titre :** Big Sky (2j) + Grand Targhee (2j) + Jackson Hole (2j) + Banff / Lake Louise (2j)
 - **Resume :** La boucle la plus reposante (3 013 km OSRM = 887 km de marge !) : vos 3 géants du Nord US (Big Sky, Grand Targhee, Jackson Hole) suivis d’un final à Banff Sunshine & Lake Louise (navettes SkiBig3 gratuites avec le Mountain Collective) et retour à Calgary en 1h15–1h30 le J11 !
+- **Citation Meme (/images/meme-candice-baloche.gif) :** « Candice Baloche — Miss Morbihan & Reine du confort ! » — La boucle la plus chill (3 013 km) avec final Banff & Lake Louise.
 - **Mountain Collective :** 🎟️ 100 % INCLUS · 0 $ de forfait (8 jours couverts US + Canada)
 - **Principal avantage :** Aucune course folle : marge confort +800 km et restitution détendue à 1h15 le J11.
 - **Compromis principal :** Vous faites l’impasse sur Alta et Little Cottonwood Canyon.
@@ -526,7 +530,7 @@
 ### 🎙️ Why Are You Gay? (`why-are-you-gay`)
 - **Sous-titre :** Banff + Big Sky + Targhee + Jackson Hole + Alta + Snowbird + Snowbasin (~3 489 km)
 - **Resume :** Défi extrême pour cocher SEPT stations différentes (~3 489 km OSRM = ~411 km de marge) ! Attention : J2 (642 km + ski Banff) et J3 (609 km + ski Big Sky) sont extrêmement denses — signalés automatiquement par nos badges rouges de faisabilité.
-- **Citation Meme (/images/meme-why-are-you-gay.jpg) :** « Why are you gae? — Parce qu’on enchaîne 7 stations légendaires et ~3 489 km en 10 nuits ! »
+- **Citation Meme (/images/meme-why-are-you-gay.gif) :** « Why are you gae? — Parce qu’on enchaîne 7 stations légendaires et ~3 489 km en 10 nuits ! »
 - **Mountain Collective :** 🎟️ 100 % INCLUS · 0 $ de forfait (7 domaines différents !)
 - **Principal avantage :** Palmarès maximal de 7 stations géantes différentes sans payer de forfaits supplémentaires.
 - **Compromis principal :** Mode « Commando » déconseillé par tempête : prévoyez absolument 3 conducteurs !
